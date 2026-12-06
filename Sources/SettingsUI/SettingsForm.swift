@@ -32,7 +32,7 @@ public struct SettingsForm<Content: View>: View {
 
     private func sectionHeader(_ section: SectionConfiguration) -> some View {
         ForEach(section.header) { header in
-            header.font(.headline)
+            header.font(.body.weight(.regular))
                 .accessibilityAddTraits(.isHeader)
                 .padding(.horizontal, 10)
         }
@@ -52,7 +52,7 @@ public struct SettingsForm<Content: View>: View {
 
     private func sectionFooter(_ section: SectionConfiguration) -> some View {
         ForEach(section.footer) { footer in
-            footer.font(.callout)
+            footer.font(.footnote)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 10)
         }
