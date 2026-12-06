@@ -47,12 +47,11 @@ public struct SettingsForm<Content: View>: View {
                     Rectangle()
                         .fill(.primary.opacity(0.10))
                         .frame(height: pixelLength)
-                        .padding(.vertical, 3)
                         .accessibilityHidden(true)
                 }
                 row
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, 7)
+                    .padding(.vertical, 9)
             }
         }
         .padding(.horizontal, 10)
