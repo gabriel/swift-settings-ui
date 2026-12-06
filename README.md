@@ -4,7 +4,7 @@ SwiftUI components for a native, sidebar-driven macOS Settings window. The packa
 
 - `SettingsSplitView` combines a persistent sidebar with an edge-to-edge detail. The app supplies the selection binding, sidebar items, and detail content.
 - `SettingsSidebarRow` provides a compact label and symbol with a stable selection value. Standard SwiftUI `Section` and `ForEach` work in the sidebar.
-- `SettingsForm` groups native controls in a scroll view. It accepts SwiftUI sections, headings, and footers, and works independently in a single-pane Settings window.
+- `SettingsForm` groups native controls in a scroll view. It accepts SwiftUI sections, headings, and footers, and works independently in a single-pane Settings window. It inherits the host’s control size, which is regular by default.
 - `SettingsPicker` aligns a native popup with its row label.
 
 The host app owns its `Settings` scene, window styling, preference persistence, and navigation links. The views use the system accent color and support light and dark appearance. Use the split view’s background and sidebar-width parameters to adapt it to the host app.
@@ -14,7 +14,7 @@ The host app owns its `Settings` scene, window styling, preference persistence, 
 Add the following package dependency to your manifest or enter its URL in Xcode’s **Add Package Dependencies** dialog.
 
 ```swift
-.package(url: "https://github.com/gabriel/swift-settings-ui.git", from: "0.1.0")
+.package(url: "https://github.com/gabriel/swift-settings-ui.git", from: "0.1.1")
 ```
 
 Add the product to your application target.

@@ -27,7 +27,6 @@ public struct SettingsForm<Content: View>: View {
         .contentMargins(.trailing, -3, for: .scrollIndicators)
         .labeledContentStyle(SettingsLabeledContentStyle())
         .toggleStyle(.switch)
-        .controlSize(.small)
         .buttonStyle(.bordered)
     }
 
