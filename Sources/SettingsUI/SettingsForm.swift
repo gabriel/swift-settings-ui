@@ -32,7 +32,7 @@ public struct SettingsForm<Content: View>: View {
 
     private func sectionHeader(_ section: SectionConfiguration) -> some View {
         ForEach(section.header) { header in
-            header.font(.body.weight(.regular))
+            header.font(.body.weight(.bold))
                 .accessibilityAddTraits(.isHeader)
                 .padding(.horizontal, 10)
         }
