@@ -52,6 +52,7 @@ public struct SettingsForm<Content: View>: View {
                 row
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.vertical, 9)
+                    .frame(minHeight: 42)
             }
         }
         .padding(.horizontal, 10)
