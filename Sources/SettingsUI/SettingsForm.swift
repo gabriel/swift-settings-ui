@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Settings groups with native controls and subtle group fills.
 public struct SettingsForm<Content: View>: View {
+    @Environment(\.pixelLength) private var pixelLength
     private let content: Content
 
     public init(@ViewBuilder content: () -> Content) {
@@ -39,8 +40,16 @@ public struct SettingsForm<Content: View>: View {
     }
 
     private func sectionRows(_ section: SectionConfiguration) -> some View {
-        VStack(spacing: 0) {
+        let firstRowID = section.content.first?.id
+        return VStack(spacing: 0) {
             ForEach(section.content) { row in
+                if row.id != firstRowID {
+                    Rectangle()
+                        .fill(.primary.opacity(0.10))
+                        .frame(height: pixelLength)
+                        .padding(.vertical, 3)
+                        .accessibilityHidden(true)
+                }
                 row
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.vertical, 7)
