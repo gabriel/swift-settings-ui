@@ -1,19 +1,19 @@
 import SwiftUI
 
-/// A persistent Settings sidebar with caller-owned selection and an edge-to-edge detail.
+/// A native Settings sidebar with caller-owned selection and optional appearance overrides.
 public struct SettingsSplitView<Selection: Hashable, Sidebar: View, Detail: View>: View {
     @Binding private var selection: Selection?
-    private let sidebarWidth: (min: CGFloat, ideal: CGFloat, max: CGFloat)
-    private let sidebarBackground: Color
-    private let detailBackground: Color
+    private let sidebarWidth: (min: CGFloat, ideal: CGFloat, max: CGFloat)?
+    private let sidebarBackground: Color?
+    private let detailBackground: Color?
     private let sidebar: Sidebar
     private let detail: Detail
 
     public init(
         selection: Binding<Selection?>,
-        sidebarWidth: (min: CGFloat, ideal: CGFloat, max: CGFloat) = (180, 190, 245),
-        sidebarBackground: Color = Color(nsColor: .windowBackgroundColor),
-        detailBackground: Color = Color(nsColor: .windowBackgroundColor),
+        sidebarWidth: (min: CGFloat, ideal: CGFloat, max: CGFloat)? = nil,
+        sidebarBackground: Color? = nil,
+        detailBackground: Color? = nil,
         @ViewBuilder sidebar: () -> Sidebar,
         @ViewBuilder detail: () -> Detail
     ) {
@@ -26,33 +26,42 @@ public struct SettingsSplitView<Selection: Hashable, Sidebar: View, Detail: View
     }
 
     public var body: some View {
-        GeometryReader { geometry in
-            NavigationSplitView(columnVisibility: .constant(.all)) {
-                List(selection: $selection) {
-                    sidebar
+        NavigationSplitView(columnVisibility: .constant(.all)) {
+            if let sidebarWidth {
+                sidebarList.navigationSplitViewColumnWidth(
+                    min: sidebarWidth.min, ideal: sidebarWidth.ideal, max: sidebarWidth.max
+                )
+            } else {
+                sidebarList
+            }
+        } detail: {
+            detail.background {
+                if let detailBackground {
+                    detailBackground.ignoresSafeArea(.container, edges: .top)
                 }
-                .listStyle(.sidebar)
-                .controlSize(.small)
-                .environment(\.defaultMinListRowHeight, 26)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var sidebarList: some View {
+        let list = List(selection: $selection) {
+            sidebar
+        }
+        .listStyle(.sidebar)
+        .toolbar(removing: .sidebarToggle)
+
+        if let sidebarBackground {
+            list
                 .scrollContentBackground(.hidden)
                 .background(sidebarBackground)
-                .navigationSplitViewColumnWidth(min: sidebarWidth.min, ideal: sidebarWidth.ideal, max: sidebarWidth.max)
-                .toolbar(removing: .sidebarToggle)
-            } detail: {
-                detail
-                    .frame(maxWidth: .infinity)
-                    .frame(height: geometry.size.height, alignment: .top)
-                    .background {
-                        detailBackground.ignoresSafeArea(.container, edges: .top)
-                    }
-            }
-            .navigationSplitViewStyle(.prominentDetail)
-            .frame(width: geometry.size.width, height: geometry.size.height)
+        } else {
+            list
         }
     }
 }
 
-/// A compact labeled choice for the sidebar in `SettingsSplitView`.
+/// A labeled choice for the sidebar in `SettingsSplitView`.
 public struct SettingsSidebarRow<Value: Hashable>: View {
     private let title: LocalizedStringKey
     private let systemImage: String
@@ -66,7 +75,6 @@ public struct SettingsSidebarRow<Value: Hashable>: View {
 
     public var body: some View {
         Label(title, systemImage: systemImage)
-            .listRowInsets(EdgeInsets(top: 2, leading: 8, bottom: 2, trailing: 8))
             .tag(value)
     }
 }

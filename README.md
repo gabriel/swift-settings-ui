@@ -2,12 +2,12 @@
 
 SwiftUI components for a native, sidebar-driven macOS Settings window. The package supports macOS 15 and later and requires Swift 6. It has no third-party dependencies.
 
-- `SettingsSplitView` combines a persistent sidebar with an edge-to-edge detail. The app supplies the selection binding, sidebar items, and detail content.
-- `SettingsSidebarRow` provides a compact label and symbol with a stable selection value. Standard SwiftUI `Section` and `ForEach` work in the sidebar.
+- `SettingsSplitView` combines a persistent system sidebar with a detail pane. The app supplies the selection binding, sidebar items, and detail content.
+- `SettingsSidebarRow` provides a native label and symbol with a stable selection value. Standard SwiftUI `Section` and `ForEach` work in the sidebar.
 - `SettingsForm` groups native controls in a scroll view. Sections have bold headings, smaller footers, and a subtle inset hairline between adjacent rows. Rows are at least 42 points tall, with at least 9 points of padding above and below their content. The form also works in a single-pane Settings window and inherits the host’s control size.
 - `SettingsPicker` aligns a native popup with its row label.
 
-The host app owns its `Settings` scene, window styling, preference persistence, and navigation links. The views use the system accent color and support light and dark appearance. Use the split view’s background and sidebar-width parameters to adapt it to the host app.
+The host app owns its `Settings` scene, window styling, preference persistence, and navigation links. The split view uses system backgrounds, row spacing, and sidebar sizing by default. Build the host app with the macOS 26 SDK or later to adopt the system Liquid Glass sidebar on supported macOS versions. The split view’s optional background colors and sidebar width let the host override those defaults.
 
 ## Install with Swift Package Manager
 
