@@ -15,9 +15,11 @@ concurrency:
 
 jobs:
   swift:
-    name: Swift builds (Mac mini)
+    name: Swift builds and snapshots (Mac mini)
     runs-on: [self-hosted, macOS, ARM64, swift-settings-ui-ci]
     timeout-minutes: 15
+    env:
+      DEVELOPER_DIR: /Applications/Xcode-26.6.0.app/Contents/Developer
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -30,3 +32,7 @@ jobs:
         run: xcrun swift build
       - name: Build release package
         run: xcrun swift build -c release
+      - name: Compare Settings snapshots
+        env:
+          SNAPSHOT_TESTING_RECORD: never
+        run: xcrun swift test
