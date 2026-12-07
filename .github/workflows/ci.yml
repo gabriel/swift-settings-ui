@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  # Checks on branch pushes also appear on same-repository PRs.
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  swift:
+    name: Swift builds (Mac mini)
+    runs-on: [self-hosted, macOS, ARM64, swift-settings-ui-ci]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Report toolchain
+        run: |
+          xcodebuild -version
+          xcrun swift --version
+      - name: Build debug package
+        run: xcrun swift build
+      - name: Build release package
+        run: xcrun swift build -c release
