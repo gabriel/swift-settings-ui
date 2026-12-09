@@ -9,6 +9,16 @@ SwiftUI components for a native, sidebar-driven macOS Settings window. The packa
 
 The host app owns its `Settings` scene, window styling, preference persistence, and navigation links. The split view uses system backgrounds, row spacing, and sidebar sizing by default. Build the host app with the macOS 26 SDK or later to adopt the system Liquid Glass sidebar on supported macOS versions. The split view’s optional background colors and sidebar width let the host override those defaults.
 
+## Settings UI snapshots
+
+### Native sidebar and detail pane
+
+<img src="Tests/SettingsUITests/__Snapshots__/SettingsSnapshotTests/nativeSidebarAndDetail-macOS.1.png" alt="Settings sidebar with General and Advanced panes beside Interface toggles for Show in Menu Bar and Start at Login" width="600">
+
+### Grouped settings form
+
+<img src="Tests/SettingsUITests/__Snapshots__/SettingsSnapshotTests/groupedFormWithPickerAndFooter-macOS.1.png" alt="Grouped Settings form with an Appearance picker, a Show in Menu Bar switch, a footer, and an Updates section" width="500">
+
 ## Install with Swift Package Manager
 
 Add the following package dependency to your manifest or enter its URL in Xcode’s **Add Package Dependencies** dialog.
