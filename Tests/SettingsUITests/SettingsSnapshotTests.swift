@@ -51,4 +51,32 @@ struct SettingsSnapshotTests {
         .background(Color(nsColor: .windowBackgroundColor))
         assertSnapshot(view: view, device: .macOS(width: 500, height: 280))
     }
+
+    @Test
+    func descriptiveRowsAndShortcut() {
+        let view = SettingsForm {
+            Section("Global Shortcuts") {
+                SettingsRow("Show Launcher") {
+                    SettingsShortcut(["⌃", "Space"], accessibilityLabel: "Control Space")
+                }
+            }
+
+            Section("General") {
+                SettingsToggle("Launch at login", isOn: .constant(false))
+                SettingsToggle(
+                    "Show in menu bar", subtitle: "Shortcuts still work when the icon is hidden.",
+                    isOn: .constant(true)
+                )
+                SettingsPicker("Return to search", subtitle: "After the launcher closes.", selection: .constant(0)) {
+                    Text("Immediately").tag(0)
+                    Text("Never").tag(1)
+                }
+                SettingsRow("Welcome guide", subtitle: "Review the steps from first launch.") {
+                    Button("Show Again") {}
+                }
+            }
+        }
+        .background(Color(nsColor: .windowBackgroundColor))
+        assertSnapshot(view: view, device: .macOS(width: 570, height: 360))
+    }
 }
