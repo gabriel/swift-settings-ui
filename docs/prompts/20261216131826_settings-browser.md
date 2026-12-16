@@ -15,3 +15,7 @@ Monitor the updated PR #4 head after the Xcode fallback change. Verify the full 
 ## Delegated follow-up
 
 Monitor PR #4 after the snapshot fixture update. Check the latest commit through completion and report the head, check URL and any failing tests. Leave the PR open and do not edit files.
+
+## Delegated follow-up
+
+Monitor PR #4 after the snapshot fixture update. Check the latest commit through completion and report the head, check URL and any failing tests. Leave the PR open and do not edit files.
