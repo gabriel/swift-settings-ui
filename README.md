@@ -2,6 +2,9 @@
 
 SwiftUI components for a native, sidebar-driven macOS Settings window. The package supports macOS 15 and later and requires Swift 6. It has no third-party dependencies.
 
+<img src="docs/settings-browser.png" alt="General settings in a dark macOS window with sidebar search, grouped icons, navigation buttons, and appearance controls" width="840">
+
+- `SettingsBrowser` adds search, grouped panes with colored icons, and back and forward navigation.
 - `SettingsSplitView` combines a persistent system sidebar with a detail pane. The app supplies the selection binding, sidebar items, and detail content.
 - `SettingsSidebarRow` provides a native label and symbol with a stable selection value. Standard SwiftUI `Section` and `ForEach` work in the sidebar.
 - `SettingsForm` groups native controls in a scroll view. Sections have bold headings, smaller footers, and a subtle inset hairline between adjacent rows. Rows are at least 42 points tall, with at least 9 points of padding above and below their content. The form also works in a single-pane Settings window and inherits the host’s control size.
@@ -10,8 +13,6 @@ SwiftUI components for a native, sidebar-driven macOS Settings window. The packa
 The host app owns its `Settings` scene, window styling, preference persistence, and navigation links. The split view uses system backgrounds, row spacing, and sidebar sizing by default. Build the host app with the macOS 26 SDK or later to adopt the system Liquid Glass sidebar on supported macOS versions. The split view’s optional background colors and sidebar width let the host override those defaults.
 
 ## Searchable settings browser
-
-<img src="docs/settings-browser.png" alt="Dark Settings window with a searchable grouped sidebar, colored icons, history buttons, shortcut keycaps and descriptions under controls" width="740">
 
 Use `SettingsBrowser` when the window needs search and navigation history. Supply a unique ID for each pane and keep the selected ID in your app. Search matches group names, pane titles, and optional keywords. Filtering keeps the current pane open. Back and Forward (⌘[ and ⌘]) also track changes from deep links.
 
@@ -56,15 +57,19 @@ struct SearchablePreferences: View {
 
 To use colored icons in an existing `SettingsSplitView`, pass `color:` before `value:` in `SettingsSidebarRow`. Omit it to keep the system symbol style.
 
-## Settings UI snapshots
+## More example panes
 
-### Native sidebar and detail pane
+### Clipboard
 
-<img src="Tests/SettingsUITests/__Snapshots__/SettingsSnapshotTests/nativeSidebarAndDetail-macOS.1.png" alt="Settings sidebar with General and Advanced panes beside Interface toggles for Show in Menu Bar and Start at Login" width="600">
+`SettingsRow` can pair a label with a storage value, a slider, or a button. Here the privacy controls explain which items stay out of history.
 
-### Grouped settings form
+<img src="docs/settings-clipboard.png" alt="Clipboard settings in a dark macOS window with history retention, an image size slider, and privacy controls" width="840">
 
-<img src="Tests/SettingsUITests/__Snapshots__/SettingsSnapshotTests/groupedFormWithPickerAndFooter-macOS.1.png" alt="Grouped Settings form with an Appearance picker, a Show in Menu Bar switch, a footer, and an Updates section" width="500">
+### Shortcuts
+
+Group shortcuts by where they work. Each `SettingsShortcut` displays individual keycaps and provides a spoken label for VoiceOver.
+
+<img src="docs/settings-shortcuts.png" alt="Shortcuts settings in a dark macOS window with global shortcuts, navigation keys, and a switch for shortcut hints" width="840">
 
 ## Install with Swift Package Manager
 

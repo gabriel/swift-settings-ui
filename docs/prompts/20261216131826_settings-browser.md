@@ -19,3 +19,12 @@ Monitor PR #4 after the snapshot fixture update. Check the latest commit through
 ## Delegated follow-up
 
 Monitor PR #4 after the snapshot fixture update. Check the latest commit through completion and report the head, check URL and any failing tests. Leave the PR open and do not edit files.
+
+## User follow-up
+
+> In README, change the screenshots to use a macos window screenshot.. also use dark mode screenshots.
+> Use new enhancements and fill out the settings with more varied content and icons for sidebar items like in Tinycast.
+
+## Delegated follow-up
+
+Monitor PR #4 after the README gallery update. Verify debug and release builds and tests on the new head, diagnose and fix any failures caused by this update, and monitor any fixes through completion. Report the head and check URL. Leave the PR open.
