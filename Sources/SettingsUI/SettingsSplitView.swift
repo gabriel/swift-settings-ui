@@ -63,18 +63,36 @@ public struct SettingsSplitView<Selection: Hashable, Sidebar: View, Detail: View
 
 /// A labeled choice for the sidebar in `SettingsSplitView`.
 public struct SettingsSidebarRow<Value: Hashable>: View {
-    private let title: LocalizedStringKey
+    private let title: Text
+    private let color: Color?
     private let systemImage: String
     private let value: Value
 
-    public init(_ title: LocalizedStringKey, systemImage: String, value: Value) {
+    public init(_ title: LocalizedStringKey, systemImage: String, color: Color? = nil, value: Value) {
+        self.init(title: Text(title), systemImage: systemImage, color: color, value: value)
+    }
+
+    init(title: Text, systemImage: String, color: Color?, value: Value) {
         self.title = title
+        self.color = color
         self.systemImage = systemImage
         self.value = value
     }
 
     public var body: some View {
-        Label(title, systemImage: systemImage)
-            .tag(value)
+        Label {
+            title
+        } icon: {
+            if let color {
+                Image(systemName: systemImage)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 20, height: 20)
+                    .background(color.gradient, in: .rect(cornerRadius: 5))
+            } else {
+                Image(systemName: systemImage)
+            }
+        }
+        .tag(value)
     }
 }

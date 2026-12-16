@@ -68,19 +68,104 @@ public struct SettingsForm<Content: View>: View {
     }
 }
 
+/// A two-line label paired with a trailing value, control, or action.
+public struct SettingsRow<Content: View>: View {
+    private let title: LocalizedStringKey
+    private let subtitle: LocalizedStringKey?
+    private let content: Content
+
+    public init(
+        _ title: LocalizedStringKey, subtitle: LocalizedStringKey? = nil,
+        @ViewBuilder content: () -> Content
+    ) {
+        self.title = title
+        self.subtitle = subtitle
+        self.content = content()
+    }
+
+    public var body: some View {
+        LabeledContent {
+            content
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                if let subtitle {
+                    Text(subtitle)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+}
+
+/// A compact switch aligned with the title, with optional supporting text.
+public struct SettingsToggle: View {
+    private let title: LocalizedStringKey
+    private let subtitle: LocalizedStringKey?
+    @Binding private var isOn: Bool
+
+    public init(_ title: LocalizedStringKey, subtitle: LocalizedStringKey? = nil, isOn: Binding<Bool>) {
+        self.title = title
+        self.subtitle = subtitle
+        _isOn = isOn
+    }
+
+    public var body: some View {
+        SettingsRow(title, subtitle: subtitle) {
+            Toggle(title, isOn: $isOn)
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .controlSize(.small)
+        }
+    }
+}
+
+/// Read-only shortcut display. Supply spoken names for symbolic keys.
+public struct SettingsShortcut: View {
+    private let keys: [String]
+    private let accessibilityLabel: LocalizedStringKey
+
+    public init(_ keys: [String], accessibilityLabel: LocalizedStringKey) {
+        self.keys = keys
+        self.accessibilityLabel = accessibilityLabel
+    }
+
+    public var body: some View {
+        HStack(spacing: 4) {
+            ForEach(keys.indices, id: \.self) { index in
+                Text(verbatim: keys[index])
+                    .font(.caption.weight(.semibold))
+                    .padding(.horizontal, 4)
+                    .frame(minWidth: 17, minHeight: 17)
+                    .background(.primary.opacity(0.09), in: .rect(cornerRadius: 4))
+            }
+        }
+        .foregroundStyle(.secondary)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(accessibilityLabel))
+    }
+}
+
 public struct SettingsPicker<Selection: Hashable, Content: View>: View {
     private let title: LocalizedStringKey
+    private let subtitle: LocalizedStringKey?
     private let selection: Binding<Selection>
     private let content: Content
 
-    public init(_ title: LocalizedStringKey, selection: Binding<Selection>, @ViewBuilder content: () -> Content) {
+    public init(
+        _ title: LocalizedStringKey, subtitle: LocalizedStringKey? = nil,
+        selection: Binding<Selection>, @ViewBuilder content: () -> Content
+    ) {
+        self.subtitle = subtitle
         self.title = title
         self.selection = selection
         self.content = content()
     }
 
     public var body: some View {
-        LabeledContent(title) {
+        SettingsRow(title, subtitle: subtitle) {
             Picker(title, selection: selection) { content }
                 .labelsHidden()
                 .pickerStyle(.menu)

@@ -1,0 +1,9 @@
+## User request
+
+> tinycast has a great Settings UI that is similar to our UI... Improve our settings library to include these enhancements
+
+The user supplied a dark-mode screenshot of Tinycast’s General settings.
+
+## Delegated prompt
+
+Monitor the PR for branch codex/gabriel/settings-browser in gabriel/swift-settings-ui from /Users/gabe/projects.next/swift-settings-ui. Verify the Mac mini build and snapshot checks for the current head. Diagnose and fix failures caused by this change, verify, commit and push fixes, and monitor each new head through completion. Preserve unrelated changes and leave the PR open. Report the head SHA and check link or specific blocker. Coordinate with me before changing snapshot baselines or CI configuration.

@@ -9,6 +9,53 @@ SwiftUI components for a native, sidebar-driven macOS Settings window. The packa
 
 The host app owns its `Settings` scene, window styling, preference persistence, and navigation links. The split view uses system backgrounds, row spacing, and sidebar sizing by default. Build the host app with the macOS 26 SDK or later to adopt the system Liquid Glass sidebar on supported macOS versions. The split view’s optional background colors and sidebar width let the host override those defaults.
 
+## Searchable settings browser
+
+<img src="docs/settings-browser.png" alt="Dark Settings window with a searchable grouped sidebar, colored icons, history buttons, shortcut keycaps and descriptions under controls" width="740">
+
+Use `SettingsBrowser` when the window needs search and navigation history. Supply a unique ID for each pane and keep the selected ID in your app. Search matches group names, pane titles, and optional keywords. Filtering keeps the current pane open. Back and Forward (⌘[ and ⌘]) also track changes from deep links.
+
+```swift
+struct SearchablePreferences: View {
+    enum Pane { case general, shortcuts }
+    @State private var pane = Pane.general
+    @AppStorage("showsMenuBar") private var showsMenuBar = true
+
+    var body: some View {
+        SettingsBrowser(selection: $pane, groups: [
+            SettingsPaneGroup("Application", panes: [
+                SettingsPane("General", systemImage: "switch.2", color: .gray,
+                             id: .general, keywords: ["Menu bar"]),
+                SettingsPane("Shortcuts", systemImage: "keyboard", color: .blue,
+                             id: .shortcuts)
+            ])
+        ]) { selected in
+            SettingsForm {
+                switch selected {
+                case .general:
+                    Section("Interface") {
+                        SettingsToggle("Show in menu bar",
+                                       subtitle: "Shortcuts still work when the icon is hidden.",
+                                       isOn: $showsMenuBar)
+                    }
+                case .shortcuts:
+                    Section("Global Shortcuts") {
+                        SettingsRow("Show Launcher") {
+                            SettingsShortcut(["⌃", "Space"], accessibilityLabel: "Control Space")
+                        }
+                    }
+                }
+            }
+        }
+        .frame(minWidth: 700, minHeight: 420)
+    }
+}
+```
+
+`SettingsRow`, `SettingsToggle`, and `SettingsPicker` accept an optional `subtitle:` for supporting text. Use `SettingsRow` with a trailing button for an action. `SettingsShortcut` displays keys read-only. The host handles shortcut registration and editing.
+
+To use colored icons in an existing `SettingsSplitView`, pass `color:` before `value:` in `SettingsSidebarRow`. Omit it to keep the system symbol style.
+
 ## Settings UI snapshots
 
 ### Native sidebar and detail pane
