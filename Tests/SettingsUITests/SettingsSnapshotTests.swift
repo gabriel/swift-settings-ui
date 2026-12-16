@@ -53,18 +53,15 @@ struct SettingsSnapshotTests {
     }
 
     @Test
-    func settingsBrowser() {
-        let view = SettingsBrowser(selection: .constant("general"), groups: [
-            SettingsPaneGroup("General", panes: [
-                SettingsPane("General", systemImage: "switch.2", color: .gray, id: "general"),
-                SettingsPane("Cloud Sync", systemImage: "icloud.fill", color: .cyan, id: "sync"),
-                SettingsPane("Permissions", systemImage: "lock.shield.fill", color: .blue, id: "privacy")
-            ]),
-            SettingsPaneGroup("Launcher", panes: [
-                SettingsPane("Applications", systemImage: "square.grid.2x2.fill", color: .blue, id: "apps"),
-                SettingsPane("Actions", systemImage: "bolt.fill", color: .orange, id: "actions")
-            ])
-        ]) { _ in
+    func searchableSidebarAndDescriptiveRows() {
+        // Like the native sidebar fixture, avoid offscreen selection material.
+        let selection: Binding<Pane?> = .constant(nil)
+        let view = SettingsSplitView(selection: selection, sidebarWidth: (180, 230, 320)) {
+            Section("Application") {
+                SettingsSidebarRow("General", systemImage: "switch.2", color: .gray, value: Pane.general)
+                SettingsSidebarRow("Advanced", systemImage: "bolt.fill", color: .orange, value: Pane.advanced)
+            }
+        } detail: {
             SettingsForm {
                 Section("Global Shortcuts") {
                     SettingsRow("Show Launcher") {
@@ -89,7 +86,7 @@ struct SettingsSnapshotTests {
             }
             .background(Color(nsColor: .windowBackgroundColor))
         }
-
+        .searchable(text: .constant(""), placement: .sidebar)
         assertSnapshot(view: view, device: .macOS(width: 800, height: 440))
     }
 }

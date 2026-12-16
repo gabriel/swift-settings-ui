@@ -11,3 +11,7 @@ Monitor the PR for branch codex/gabriel/settings-browser in gabriel/swift-settin
 ## Delegated follow-up
 
 Monitor the updated PR #4 head after the Xcode fallback change. Verify the full Mac mini build and snapshot run, report any failures with logs, and leave the PR open. Do not edit files.
+
+## Delegated follow-up
+
+Monitor PR #4 after the snapshot fixture update. Check the latest commit through completion and report the head, check URL and any failing tests. Leave the PR open and do not edit files.
