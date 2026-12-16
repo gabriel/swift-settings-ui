@@ -18,14 +18,17 @@ jobs:
     name: Swift builds and snapshots (Mac mini)
     runs-on: [self-hosted, macOS, ARM64, swift-settings-ui-ci]
     timeout-minutes: 15
-    env:
-      DEVELOPER_DIR: /Applications/Xcode-26.6.0.app/Contents/Developer
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
       - name: Report toolchain
         run: |
+          preferred=/Applications/Xcode-26.6.0.app/Contents/Developer
+          if [[ -d "$preferred" ]]; then
+            export DEVELOPER_DIR="$preferred"
+            echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
+          fi
           xcodebuild -version
           xcrun swift --version
       - name: Build debug package
