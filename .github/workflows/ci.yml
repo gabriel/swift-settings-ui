@@ -39,3 +39,5 @@ jobs:
         env:
           SNAPSHOT_TESTING_RECORD: never
         run: xcrun swift test
+      - name: Build for iOS Simulator
+        run: xcodebuild build -scheme swift-settings-ui -destination 'generic/platform=iOS Simulator'

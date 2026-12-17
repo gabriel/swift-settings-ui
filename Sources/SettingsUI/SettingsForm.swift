@@ -10,6 +10,10 @@ public struct SettingsForm<Content: View>: View {
     }
 
     public var body: some View {
+        #if os(iOS)
+        Form { content }
+            .formStyle(.grouped)
+        #else
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 ForEach(sections: content) { section in
@@ -29,8 +33,10 @@ public struct SettingsForm<Content: View>: View {
         .labeledContentStyle(SettingsLabeledContentStyle())
         .toggleStyle(.switch)
         .buttonStyle(.bordered)
+        #endif
     }
 
+    #if os(macOS)
     private func sectionHeader(_ section: SectionConfiguration) -> some View {
         ForEach(section.header) { header in
             header.font(.body.weight(.bold))
@@ -66,6 +72,7 @@ public struct SettingsForm<Content: View>: View {
                 .padding(.horizontal, 10)
         }
     }
+    #endif
 }
 
 /// A two-line label paired with a trailing value, control, or action.
@@ -87,20 +94,29 @@ public struct SettingsRow<Content: View>: View {
         LabeledContent {
             content
         } label: {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                if let subtitle {
-                    Text(subtitle)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+            SettingsLabel(title: title, subtitle: subtitle)
+        }
+    }
+}
+
+private struct SettingsLabel: View {
+    let title: LocalizedStringKey
+    let subtitle: LocalizedStringKey?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title)
+            if let subtitle {
+                Text(subtitle)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
 }
 
-/// A compact switch aligned with the title, with optional supporting text.
+/// A switch with optional supporting text.
 public struct SettingsToggle: View {
     private let title: LocalizedStringKey
     private let subtitle: LocalizedStringKey?
@@ -113,12 +129,16 @@ public struct SettingsToggle: View {
     }
 
     public var body: some View {
+        #if os(iOS)
+        Toggle(isOn: $isOn) { SettingsLabel(title: title, subtitle: subtitle) }
+        #else
         SettingsRow(title, subtitle: subtitle) {
             Toggle(title, isOn: $isOn)
                 .labelsHidden()
                 .toggleStyle(.switch)
                 .controlSize(.small)
         }
+        #endif
     }
 }
 
@@ -165,12 +185,21 @@ public struct SettingsPicker<Selection: Hashable, Content: View>: View {
     }
 
     public var body: some View {
+        #if os(iOS)
+        Picker(selection: selection) {
+            content
+        } label: {
+            SettingsLabel(title: title, subtitle: subtitle)
+        }
+        .pickerStyle(.menu)
+        #else
         SettingsRow(title, subtitle: subtitle) {
             Picker(title, selection: selection) { content }
                 .labelsHidden()
                 .pickerStyle(.menu)
                 .buttonStyle(.borderless)
         }
+        #endif
     }
 }
 

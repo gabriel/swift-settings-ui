@@ -40,14 +40,19 @@ public struct SettingsPaneGroup<ID: Hashable> {
     }
 }
 
-/// A searchable sidebar with a native window title and pane history.
+/// A searchable settings list with adaptive navigation and macOS pane history.
 /// Keep the selection in the host so deep links participate in navigation.
 public struct SettingsBrowser<ID: Hashable, Detail: View>: View {
     @Binding private var selection: ID
     private let groups: [SettingsPaneGroup<ID>]
     private let detail: (ID) -> Detail
     @State private var query = ""
+    #if os(macOS)
     @State private var history: PaneHistory<ID>
+    #else
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    @State private var showsDetail = false
+    #endif
 
     public init(
         selection: Binding<ID>, groups: [SettingsPaneGroup<ID>],
@@ -56,17 +61,14 @@ public struct SettingsBrowser<ID: Hashable, Detail: View>: View {
         _selection = selection
         self.groups = groups
         self.detail = detail
+        #if os(macOS)
         _history = State(initialValue: PaneHistory(current: selection.wrappedValue))
+        #endif
     }
 
     public var body: some View {
         let panes = groups.flatMap(\.panes)
         let results = groups.compactMap { $0.matching(query) }
-        // Filtering can clear List's selection. Keep showing the current detail.
-        let listSelection = Binding<ID?>(
-            get: { selection },
-            set: { if let id = $0 { selection = id } }
-        )
         SettingsSplitView(selection: listSelection, sidebarWidth: (180, 230, 320)) {
             ForEach(results.indices, id: \.self) { index in
                 let group = results[index]
@@ -88,6 +90,7 @@ public struct SettingsBrowser<ID: Hashable, Detail: View>: View {
             detail(selection)
                 .id(selection)
                 .navigationTitle(panes.first { $0.id == selection }.map { Text($0.title) } ?? Text("Settings"))
+                #if os(macOS)
                 .toolbar {
                     ToolbarItemGroup(placement: .navigation) {
                         Button("Back", systemImage: "chevron.left") {
@@ -102,7 +105,9 @@ public struct SettingsBrowser<ID: Hashable, Detail: View>: View {
                         .keyboardShortcut("]")
                     }
                 }
+                #endif
         }
+        #if os(macOS)
         .searchable(text: $query, placement: .sidebar)
         .onChange(of: selection) { _, id in
             history.visit(id)
@@ -111,6 +116,28 @@ public struct SettingsBrowser<ID: Hashable, Detail: View>: View {
         .onChange(of: panes.map(\.id)) { _, ids in
             history.prune(to: Set(ids))
         }
+        #else
+        .searchable(text: $query, placement: sizeClass == .compact ? .sidebar : .automatic)
+        .onChange(of: selection) { showsDetail = true }
+        #endif
+    }
+
+    // Compact navigation can pop to the list without clearing the host's pane.
+    private var listSelection: Binding<ID?> {
+        Binding(
+            get: {
+                #if os(iOS)
+                if sizeClass == .compact && !showsDetail { return nil }
+                #endif
+                return selection
+            },
+            set: { id in
+                #if os(iOS)
+                showsDetail = id != nil
+                #endif
+                if let id { selection = id }
+            }
+        )
     }
 }
 

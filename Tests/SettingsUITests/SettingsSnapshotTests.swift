@@ -1,3 +1,4 @@
+#if os(macOS)
 import SettingsUI
 import SwiftUI
 import SwiftUISnapshotTesting
@@ -80,3 +81,4 @@ struct SettingsSnapshotTests {
         assertSnapshot(view: view, device: .macOS(width: 570, height: 360))
     }
 }
+#endif
