@@ -6,10 +6,14 @@ let package = Package(
     platforms: [.macOS(.v15), .iOS(.v18)],
     products: [.library(name: "SettingsUI", targets: ["SettingsUI"])],
     dependencies: [
+        .package(url: "https://github.com/gabriel/swift-forms-ui.git", from: "0.1.0"),
         .package(url: "https://github.com/gabriel/swiftui-snapshot-testing", from: "0.1.13")
     ],
     targets: [
-        .target(name: "SettingsUI"),
+        .target(
+            name: "SettingsUI",
+            dependencies: [.product(name: "FormsUI", package: "swift-forms-ui")]
+        ),
         .testTarget(
             name: "SettingsUITests",
             dependencies: [
