@@ -1,6 +1,8 @@
 # Swift Settings UI
 
-Native SwiftUI settings for iPhone, iPad, and Mac. Requires Swift 6 and iOS 18+ or macOS 15+. The library has no third-party runtime dependencies.
+Native SwiftUI settings for iPhone, iPad, and Mac. Requires Swift 6 and iOS 18+ or macOS 15+.
+
+For forms outside settings, use [Swift Forms UI](https://github.com/gabriel/swift-forms-ui) directly. SettingsUI keeps the existing names as aliases for `GroupedForm`, `FormRow`, `FormToggle`, `FormPicker`, and `FormShortcut`. Existing settings views only need `import SettingsUI` alongside SwiftUI.
 
 ## iPhone and iPad
 
