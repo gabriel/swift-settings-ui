@@ -1,6 +1,18 @@
 # Swift Settings UI
 
-SwiftUI components for a native, sidebar-driven macOS Settings window. The package supports macOS 15 and later and requires Swift 6. It has no third-party dependencies.
+Native SwiftUI settings for iPhone, iPad, and Mac. Requires Swift 6 and iOS 18+ or macOS 15+. The library has no third-party runtime dependencies.
+
+## iPhone and iPad
+
+<img src="docs/settings-ios.png" alt="Searchable settings list on iPhone" width="270"> <img src="docs/settings-ios-general.png" alt="General settings on iPhone with a picker, switches, and a button" width="270">
+
+Present `SettingsBrowser` as the root of a sheet or window. It supplies its own navigation. On a compact screen it opens the list first. Tapping a pane pushes its settings, and Back returns to the list while preserving the host’s selected ID. Changing that ID opens the new pane.
+
+On a wide iPad, the list and selected pane appear side by side. `SettingsForm` uses a native grouped form on both devices. For a single settings page, put the form in your own `NavigationStack`.
+
+<img src="docs/settings-ipad.png" alt="General settings beside the settings sidebar on iPad" width="420">
+
+## macOS
 
 <img src="docs/settings-browser.png" alt="General settings in a dark macOS window with sidebar search, grouped icons, navigation buttons, and appearance controls" width="840">
 
@@ -14,19 +26,19 @@ The host app owns its `Settings` scene, window styling, preference persistence, 
 
 ## Searchable settings browser
 
-Use `SettingsBrowser` when the window needs search and navigation history. Supply a unique ID for each pane and keep the selected ID in your app. Search matches group names, pane titles, and optional keywords. Filtering keeps the current pane open. Back and Forward (⌘[ and ⌘]) also track changes from deep links.
+The same browser works on all three devices. Supply a unique ID for each pane and keep the selected ID in your app. Search matches group names, pane titles, and optional keywords. Filtering keeps the current pane open. On macOS, Back and Forward (⌘[ and ⌘]) also track changes from deep links.
 
 ```swift
 struct SearchablePreferences: View {
     enum Pane { case general, shortcuts }
     @State private var pane = Pane.general
-    @AppStorage("showsMenuBar") private var showsMenuBar = true
+    @AppStorage("showsHints") private var showsHints = true
 
     var body: some View {
         SettingsBrowser(selection: $pane, groups: [
             SettingsPaneGroup("Application", panes: [
                 SettingsPane("General", systemImage: "switch.2", color: .gray,
-                             id: .general, keywords: ["Menu bar"]),
+                             id: .general, keywords: ["Hints"]),
                 SettingsPane("Shortcuts", systemImage: "keyboard", color: .blue,
                              id: .shortcuts)
             ])
@@ -35,9 +47,9 @@ struct SearchablePreferences: View {
                 switch selected {
                 case .general:
                     Section("Interface") {
-                        SettingsToggle("Show in menu bar",
-                                       subtitle: "Shortcuts still work when the icon is hidden.",
-                                       isOn: $showsMenuBar)
+                        SettingsToggle("Show shortcut hints",
+                                       subtitle: "Display keyboard shortcuts next to commands.",
+                                       isOn: $showsHints)
                     }
                 case .shortcuts:
                     Section("Global Shortcuts") {
@@ -48,7 +60,9 @@ struct SearchablePreferences: View {
                 }
             }
         }
+        #if os(macOS)
         .frame(minWidth: 700, minHeight: 420)
+        #endif
     }
 }
 ```
@@ -85,7 +99,7 @@ Add the product to your application target.
 .product(name: "SettingsUI", package: "swift-settings-ui")
 ```
 
-## Use in a Settings scene
+## Use in a macOS Settings scene
 
 ```swift
 import SettingsUI

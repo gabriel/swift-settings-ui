@@ -26,19 +26,36 @@ public struct SettingsSplitView<Selection: Hashable, Sidebar: View, Detail: View
     }
 
     public var body: some View {
-        NavigationSplitView(columnVisibility: .constant(.all)) {
-            if let sidebarWidth {
-                sidebarList.navigationSplitViewColumnWidth(
-                    min: sidebarWidth.min, ideal: sidebarWidth.ideal, max: sidebarWidth.max
-                )
-            } else {
-                sidebarList
-            }
+        #if os(iOS)
+        NavigationSplitView {
+            sidebarColumn.navigationTitle("Settings")
         } detail: {
-            detail.background {
-                if let detailBackground {
-                    detailBackground.ignoresSafeArea(.container, edges: .top)
-                }
+            detailColumn
+        }
+        #else
+        NavigationSplitView(columnVisibility: .constant(.all)) {
+            sidebarColumn
+        } detail: {
+            detailColumn
+        }
+        #endif
+    }
+
+    @ViewBuilder
+    private var sidebarColumn: some View {
+        if let sidebarWidth {
+            sidebarList.navigationSplitViewColumnWidth(
+                min: sidebarWidth.min, ideal: sidebarWidth.ideal, max: sidebarWidth.max
+            )
+        } else {
+            sidebarList
+        }
+    }
+
+    private var detailColumn: some View {
+        detail.background {
+            if let detailBackground {
+                detailBackground.ignoresSafeArea(.container, edges: .top)
             }
         }
     }
@@ -48,8 +65,10 @@ public struct SettingsSplitView<Selection: Hashable, Sidebar: View, Detail: View
         let list = List(selection: $selection) {
             sidebar
         }
+        #if os(macOS)
         .listStyle(.sidebar)
         .toolbar(removing: .sidebarToggle)
+        #endif
 
         if let sidebarBackground {
             list
@@ -80,19 +99,32 @@ public struct SettingsSidebarRow<Value: Hashable>: View {
     }
 
     public var body: some View {
+        #if os(iOS)
+        NavigationLink(value: value) { label }
+        #else
+        label.tag(value)
+        #endif
+    }
+
+    private var label: some View {
         Label {
             title
         } icon: {
             if let color {
                 Image(systemName: systemImage)
-                    .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(.white)
+                    #if os(iOS)
+                    .font(.system(size: 17, weight: .medium))
+                    .frame(width: 30, height: 30)
+                    .background(color.gradient, in: .rect(cornerRadius: 7))
+                    #else
+                    .font(.system(size: 11, weight: .semibold))
                     .frame(width: 20, height: 20)
                     .background(color.gradient, in: .rect(cornerRadius: 5))
+                    #endif
             } else {
                 Image(systemName: systemImage)
             }
         }
-        .tag(value)
     }
 }
