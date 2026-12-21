@@ -18,7 +18,11 @@ public struct SettingsSplitView<Selection: Hashable, Sidebar: View, Detail: View
         @ViewBuilder detail: () -> Detail
     ) {
         _selection = selection
+        #if os(macOS)
+        self.sidebarWidth = sidebarWidth ?? (min: 166, ideal: 184, max: 240)
+        #else
         self.sidebarWidth = sidebarWidth
+        #endif
         self.sidebarBackground = sidebarBackground
         self.detailBackground = detailBackground
         self.sidebar = sidebar()
@@ -102,7 +106,9 @@ public struct SettingsSidebarRow<Value: Hashable>: View {
         #if os(iOS)
         NavigationLink(value: value) { label }
         #else
-        label.tag(value)
+        label
+            .labelStyle(SettingsSidebarLabelStyle())
+            .tag(value)
         #endif
     }
 
@@ -128,3 +134,20 @@ public struct SettingsSidebarRow<Value: Hashable>: View {
         }
     }
 }
+
+#if os(macOS)
+private struct SettingsSidebarLabelStyle: LabelStyle {
+    @Environment(\.backgroundProminence) private var prominence
+
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 9) {
+            configuration.icon
+                .foregroundStyle(prominence == .increased ? Color.primary : Color.accentColor)
+                .font(.system(size: 14))
+                .frame(width: 20, height: 20)
+            configuration.title
+        }
+        .padding(.vertical, 3)
+    }
+}
+#endif
