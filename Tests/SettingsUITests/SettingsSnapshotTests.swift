@@ -15,8 +15,9 @@ struct SettingsSnapshotTests {
         // Offscreen AppKit snapshots do not composite the native selection material.
         let selection: Binding<Pane?> = .constant(nil)
         let view = SettingsSplitView(selection: selection) {
-            SettingsSidebarRow("General", systemImage: "gearshape", value: Pane.general)
-            SettingsSidebarRow("Advanced", systemImage: "slider.horizontal.3", value: Pane.advanced)
+            // Explicit icon colors keep the reference independent of the Mac’s accent color.
+            SettingsSidebarRow("General", systemImage: "gearshape", color: .gray, value: Pane.general)
+            SettingsSidebarRow("Advanced", systemImage: "slider.horizontal.3", color: .blue, value: Pane.advanced)
         } detail: {
             SettingsForm {
                 Section("Interface") {
