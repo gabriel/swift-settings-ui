@@ -24,7 +24,7 @@ On a wide iPad, the list and selected pane appear side by side. `SettingsForm` u
 - `SettingsForm` groups native controls in a scroll view. Sections have bold headings, smaller footers, and a subtle inset hairline between adjacent rows. Rows are at least 42 points tall, with at least 9 points of padding above and below their content. The form also works in a single-pane Settings window and inherits the host’s control size.
 - `SettingsPicker` aligns a native popup with its row label.
 
-The host app owns its `Settings` scene, window styling, preference persistence, and navigation links. The split view uses system backgrounds, row spacing, and sidebar sizing by default. Build the host app with the macOS 26 SDK or later to adopt the system Liquid Glass sidebar on supported macOS versions. The split view’s optional background colors and sidebar width let the host override those defaults.
+The host app owns its `Settings` scene, window styling, preference persistence, and navigation links. On macOS, the split view uses system backgrounds and a 184-point sidebar that resizes from 166 to 240 points. Sidebar rows align symbols in a 20-point column with a 9-point gap before the title and 3 points of vertical padding on each side. Build the host app with the macOS 26 SDK or later to adopt the system Liquid Glass sidebar on supported macOS versions. The split view’s optional background colors and sidebar width let the host override those defaults.
 
 ## Searchable settings browser
 
