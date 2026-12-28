@@ -18,13 +18,17 @@ On a wide iPad, the list and selected pane appear side by side. `SettingsForm` u
 
 <img src="docs/settings-browser.png" alt="General settings in a dark macOS window with sidebar search, grouped icons, navigation buttons, and appearance controls" width="840">
 
-- `SettingsBrowser` adds search, grouped panes with colored icons, and back and forward navigation.
+- `SettingsBrowser` adds search, grouped panes with colored icons, and Back and Forward buttons beside the selected pane’s title.
 - `SettingsSplitView` combines a persistent system sidebar with a detail pane. The app supplies the selection binding, sidebar items, and detail content.
 - `SettingsSidebarRow` provides a native label and symbol with a stable selection value. Standard SwiftUI `Section` and `ForEach` work in the sidebar.
 - `SettingsForm` groups native controls in a scroll view. Sections have bold headings, smaller footers, and a subtle inset hairline between adjacent rows. Rows are at least 42 points tall, with at least 9 points of padding above and below their content. The form also works in a single-pane Settings window and inherits the host’s control size.
 - `SettingsPicker` aligns a native popup with its row label.
 
-The host app owns its `Settings` scene, window styling, preference persistence, and navigation links. On macOS, the split view uses system backgrounds and a 184-point sidebar that resizes from 166 to 240 points. Sidebar rows align symbols in a 20-point column with a 9-point gap before the title and 3 points of vertical padding on each side. Build the host app with the macOS 26 SDK or later to adopt the system Liquid Glass sidebar on supported macOS versions. The split view’s optional background colors and sidebar width let the host override those defaults.
+Keep `SettingsForm` or another scroll view at the top of the detail pane. As rows scroll under the toolbar, macOS blurs the content behind the title and controls. Scroll back to the top and the edge clears. For a second line of status text, add `.navigationSubtitle("342 saved items")` to the detail view. [See the scrolled Clipboard pane](#clipboard).
+
+In a SwiftUI `Settings` scene, `SettingsBrowser` uses a unified toolbar while it’s onscreen. The host app still owns the scene, preferences, and navigation links. For an AppKit window, leave the window title visible to show the pane title. If the host uses a transparent title bar, the split view supplies a backdrop within the detail column.
+
+The browser’s sidebar starts at 230 points. The lower-level split view defaults to 184 points and resizes from 166 to 240 points. Sidebar rows align symbols in a 20-point column with a 7-point gap before the title. Build with the macOS 26 SDK or later for the system Liquid Glass sidebar and soft scroll edge on supported Macs. The split view accepts custom background colors and sidebar widths.
 
 ## Searchable settings browser
 
@@ -77,9 +81,9 @@ To use colored icons in an existing `SettingsSplitView`, pass `color:` before `v
 
 ### Clipboard
 
-`SettingsRow` can pair a label with a storage value, a slider, or a button. Here the privacy controls explain which items stay out of history.
+`SettingsRow` can pair a label with a storage value, a slider, or a button. The saved item count stays visible in the toolbar while the history controls scroll underneath.
 
-<img src="docs/settings-clipboard.png" alt="Clipboard settings in a dark macOS window with history retention, an image size slider, and privacy controls" width="840">
+<img src="docs/settings-clipboard.png" alt="Clipboard settings scrolled under a translucent macOS toolbar showing the pane title and saved item count" width="840">
 
 ### Shortcuts
 
@@ -132,12 +136,14 @@ struct PreferencesView: View {
                         Toggle("Show in Menu Bar", isOn: $showsMenuBar)
                     }
                 }
+                .navigationTitle("General")
             case .advanced:
                 SettingsForm {
                     Section {
                         Toggle("Show Diagnostics", isOn: $showsDiagnostics)
                     }
                 }
+                .navigationTitle("Advanced")
             }
         }
         .frame(minWidth: 680, minHeight: 440)
