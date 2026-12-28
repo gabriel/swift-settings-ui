@@ -92,22 +92,29 @@ public struct SettingsBrowser<ID: Hashable, Detail: View>: View {
                 .navigationTitle(panes.first { $0.id == selection }.map { Text($0.title) } ?? Text("Settings"))
                 #if os(macOS)
                 .toolbar {
-                    ToolbarItemGroup(placement: .navigation) {
-                        Button("Back", systemImage: "chevron.left") {
-                            if let id = history.goBack() { selection = id }
+                    ToolbarItem(placement: .navigation) {
+                        ControlGroup {
+                            Button("Back", systemImage: "chevron.backward") {
+                                if let id = history.goBack() { selection = id }
+                            }
+                            .disabled(history.back.isEmpty)
+                            .keyboardShortcut("[")
+                            .help("Back")
+
+                            Button("Forward", systemImage: "chevron.forward") {
+                                if let id = history.goForward() { selection = id }
+                            }
+                            .disabled(history.forward.isEmpty)
+                            .keyboardShortcut("]")
+                            .help("Forward")
                         }
-                        .disabled(history.back.isEmpty)
-                        .keyboardShortcut("[")
-                        Button("Forward", systemImage: "chevron.right") {
-                            if let id = history.goForward() { selection = id }
-                        }
-                        .disabled(history.forward.isEmpty)
-                        .keyboardShortcut("]")
+                        .controlGroupStyle(.navigation)
                     }
                 }
                 #endif
         }
         #if os(macOS)
+        .background { SettingsBrowserToolbar() }
         .searchable(text: $query, placement: .sidebar)
         .onChange(of: selection) { _, id in
             history.visit(id)
@@ -140,6 +147,34 @@ public struct SettingsBrowser<ID: Hashable, Detail: View>: View {
         )
     }
 }
+
+#if os(macOS)
+/// A SwiftUI Settings scene defaults to a separate row of preference icons.
+/// Put the navigation controls beside the pane title while the browser is hosted.
+private struct SettingsBrowserToolbar: NSViewRepresentable {
+    func makeNSView(context: Context) -> Host { Host() }
+    func updateNSView(_ view: Host, context: Context) {}
+
+    final class Host: NSView {
+        private var appliedUnifiedStyle = false
+
+        override func viewWillMove(toWindow newWindow: NSWindow?) {
+            if appliedUnifiedStyle, let window, window.toolbarStyle == .unified {
+                window.toolbarStyle = .preference
+            }
+            appliedUnifiedStyle = false
+            super.viewWillMove(toWindow: newWindow)
+        }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            guard let window, window.toolbarStyle == .preference else { return }
+            window.toolbarStyle = .unified
+            appliedUnifiedStyle = true
+        }
+    }
+}
+#endif
 
 struct PaneHistory<ID: Hashable> {
     private(set) var current: ID

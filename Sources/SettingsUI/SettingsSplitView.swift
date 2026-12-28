@@ -41,6 +41,7 @@ public struct SettingsSplitView<Selection: Hashable, Sidebar: View, Detail: View
             sidebarColumn
         } detail: {
             detailColumn
+                .modifier(SettingsScrollEdge(selection: selection))
         }
         #endif
     }
@@ -124,7 +125,7 @@ public struct SettingsSidebarRow<Value: Hashable>: View {
                     .frame(width: 30, height: 30)
                     .background(color.gradient, in: .rect(cornerRadius: 7))
                     #else
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.system(size: 12, weight: .medium))
                     .frame(width: 20, height: 20)
                     .background(color.gradient, in: .rect(cornerRadius: 5))
                     #endif
@@ -140,14 +141,15 @@ private struct SettingsSidebarLabelStyle: LabelStyle {
     @Environment(\.backgroundProminence) private var prominence
 
     func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 9) {
+        HStack(spacing: 7) {
             configuration.icon
                 .foregroundStyle(prominence == .increased ? Color.primary : Color.accentColor)
                 .font(.system(size: 14))
                 .frame(width: 20, height: 20)
             configuration.title
         }
-        .padding(.vertical, 3)
+        .padding(.leading, 3)
+        .padding(.vertical, 2)
     }
 }
 #endif
