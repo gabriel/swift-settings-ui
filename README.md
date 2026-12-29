@@ -155,8 +155,9 @@ Present `PreferencesView()` inside the app’s existing SwiftUI `Settings` scene
 
 ## Snapshot tests
 
-The Mac mini CI workflow compares the Settings sidebar and form reference images
-using Xcode 26.6 when installed, otherwise the runner’s selected Xcode.
+Trusted branch builds compare the Settings sidebar and form reference images
+with the selected Xcode in the Tart VM. The tests take the shared graphical
+session lock so another app cannot interrupt the screenshots.
 To refresh the references, run
 `SNAPSHOT_TESTING_RECORD=all swift test` with that toolchain, review the PNG
 changes, then run `SNAPSHOT_TESTING_RECORD=never swift test` to compare them.

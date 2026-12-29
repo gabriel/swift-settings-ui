@@ -11,33 +11,39 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   swift:
     name: Swift builds and snapshots (Mac mini)
-    runs-on: [self-hosted, macOS, ARM64, swift-settings-ui-ci]
-    timeout-minutes: 15
+    # The runner's job-start hook independently checks the repository, actor and event.
+    runs-on: >-
+      ${{ fromJSON(
+        github.repository == 'gabriel/swift-settings-ui' &&
+        github.actor == 'gabriel' && github.triggering_actor == 'gabriel' &&
+        ((github.event_name == 'push' && startsWith(github.ref, 'refs/heads/')) ||
+         (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/'))) &&
+        '["self-hosted", "macOS", "ARM64", "tart-public", "swift-settings-ui-ci"]' ||
+        '["macos-26"]') }}
+    timeout-minutes: 45
     steps:
+      - name: Prepare the shared graphical session
+        if: runner.environment == 'self-hosted'
+        uses: gabriel/macos-release/runner-ci@529582b34627e676ec566834674115cdfc219c08
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
       - name: Report toolchain
         run: |
-          preferred=/Applications/Xcode-26.6.0.app/Contents/Developer
-          if [[ -d "$preferred" ]]; then
-            export DEVELOPER_DIR="$preferred"
-            echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
-          fi
           xcodebuild -version
           xcrun swift --version
       - name: Build debug package
-        run: xcrun swift build
+        run: xcrun swift build --build-tests --force-resolved-versions
       - name: Build release package
-        run: xcrun swift build -c release
+        run: xcrun swift build -c release --force-resolved-versions
       - name: Compare Settings snapshots
         env:
           SNAPSHOT_TESTING_RECORD: never
-        run: xcrun swift test
+        run: ${{ runner.environment == 'self-hosted' && 'runner-ci-session' || '' }} xcrun swift test --skip-build --force-resolved-versions
       - name: Build for iOS Simulator
         run: xcodebuild build -scheme swift-settings-ui -destination 'generic/platform=iOS Simulator'
